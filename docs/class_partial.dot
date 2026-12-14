@@ -1,0 +1,20 @@
+digraph C {
+    graph [rankdir=TB, bgcolor="white", pad=0.17, nodesep=0.32, ranksep=0.42];
+    node [shape=record, style="filled", fontname="Times New Roman", fontsize=12,
+          color="#2F5597", fillcolor="#F7FBFF"];
+    edge [fontname="Times New Roman", fontsize=10, color="#555555"];
+
+    app [label="{App|+ main(args : String[]) : void\l- printUsage() : void\l}", fillcolor="#E7F5E7", color="#2E7D32"];
+    check [label="{SelfCheck|+ main(args : String[]) : void\l}", fillcolor="#F4F4F4", color="#888888"];
+    service [label="{BookingService|- repo : BookingRepository\l- MIN_DURATION : Duration = 15 мин\l- MAX_DURATION : Duration = 528 мин\l- BOOKING_BUFFER : Duration = 0\l|+ BookingService(repo : BookingRepository)\l+ book(id, room, start, end, now) : Booking\l+ isAvailable(room, start, end) : boolean\l~ overlaps(booking, start, end) : boolean\l- findConflict(room, start, end) : Optional\<Booking\>\l- validateSlot(room, start, end) : void\l}"];
+    repo [label="{BookingRepository|- data : List\<Booking\>\l|+ save(booking : Booking) : void\l+ findByRoom(room : String) : List\<Booking\>\l}"];
+    booking [label="{Booking\n«record»|- id : String\l- roomId : String\l- start : LocalDateTime\l- end : LocalDateTime\l|+ duration() : Duration\l}"];
+
+    app -> service [label="вызывает", style=dashed, arrowhead=open];
+    app -> repo [label="создаёт", style=dashed, arrowhead=open, constraint=false];
+    check -> service [label="проверяет", style=dashed, arrowhead=open];
+    check -> repo [label="проверяет записи", style=dashed, arrowhead=open, constraint=false];
+    service -> repo [label="1", arrowtail=odiamond, dir=both];
+    repo -> booking [label="0..*", arrowtail=odiamond, dir=both];
+    service -> booking [label="создаёт", style=dashed, arrowhead=open, constraint=false];
+}

@@ -1,0 +1,42 @@
+digraph G {
+    graph [rankdir=TB, bgcolor="white", pad=0.16, nodesep=0.27, ranksep=0.29];
+    node [shape=box, style="rounded,filled", fontname="Times New Roman", fontsize=12,
+          color="#2F5597", fillcolor="#EAF2F8", margin="0.14,0.08"];
+    edge [fontname="Times New Roman", fontsize=10, color="#555555"];
+
+    start [label="Начало", shape=oval, fillcolor="#E2F0D9", color="#548235"];
+    stop [label="Завершение", shape=oval, fillcolor="#FCE4D6", color="#C65911"];
+    input [label="App.main(): аргументы или пример\nразобрать start, end, now"];
+    parsed [label="Аргументы корректны?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    usage [label="Вывести ошибку и формат запуска", fillcolor="#F4CCCC", color="#C00000"];
+    seed [label="App: создать сервис и бронь B1"];
+    call [label="book(id, room, start, end, now)", shape=parallelogram,
+          fillcolor="#E4DFEC", color="#7030A0"];
+    valid [label="Поля заданы?\nend > start, 15 мин ≤ duration ≤ 528 мин,\nstart ≥ now?", shape=diamond,
+           fillcolor="#FFF2CC", color="#BF9000"];
+    bad [label="IllegalArgumentException", fillcolor="#F4CCCC", color="#C00000"];
+    find [label="findConflict(): найти брони комнаты\nи проверить каждую через overlaps()"];
+    conflict [label="Есть конфликт?", shape=diamond, fillcolor="#FFF2CC", color="#BF9000"];
+    busy [label="IllegalStateException\nс id найденной брони",
+          fillcolor="#F4CCCC", color="#C00000"];
+    save [label="Создать Booking, сохранить в repo\nи вернуть созданную бронь"];
+
+    output [label="App: вывести данные созданной брони"];
+    error [label="App: вывести сообщение об ошибке"];
+
+    start -> input -> parsed;
+    parsed -> usage [label="нет"];
+    parsed -> seed [label="да"];
+    seed -> call -> valid;
+    valid -> find [label="да"];
+    valid -> bad [label="нет"];
+    find -> conflict;
+    conflict -> busy [label="да"];
+    conflict -> save [label="нет"];
+    busy -> error;
+    bad -> error;
+    save -> output;
+    output -> stop;
+    error -> stop;
+    usage -> stop;
+}
